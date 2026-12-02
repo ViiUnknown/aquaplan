@@ -117,7 +117,7 @@ function basicsSection(v, today) {
         <select id="f-soilType" name="soilType">
           <option value="">Choose a soil…</option>
           ${soilOptions}
-        </select>`, 'Needed for maize, soybean and cassava. Not sure? Choose Loam.')}
+        </select>`, 'How much water the soil can hold. Not sure? Choose Loam.')}
     </fieldset>`;
 }
 
@@ -211,7 +211,7 @@ function wateringSection(v) {
 
 // ---------- behaviour ----------
 
-/** Show the rice or the upland settings for the chosen crop. */
+/** Show the rice or the upland settings for the chosen crop. Soil type is only used by upland crops. */
 function setupCropSections(form) {
   const cropSelect = form.elements.namedItem('cropType');
 
@@ -220,6 +220,7 @@ function setupCropSections(form) {
     const isRice = crop?.model === 'rice';
     form.querySelector('[data-section="rice"]').hidden = !isRice;
     form.querySelector('[data-section="upland"]').hidden = !crop || isRice;
+    form.elements.namedItem('soilType').closest('.form-row').hidden = isRice;
     if (crop && !isRice) {
       form.elements.namedItem('rootDepthM').placeholder = `Default: ${crop.rootDepthM}`;
       form.elements.namedItem('p').placeholder = `Default: ${crop.p}`;
@@ -454,7 +455,7 @@ function collectField(form, { usualMm, location }) {
     cropType: form.elements.namedItem('cropType').value,
     plantingDate: textValue(form, 'plantingDate'),
     areaHa: numberValue(form, 'areaHa'),
-    soilType: textValue(form, 'soilType') || null,
+    soilType: isRice ? null : textValue(form, 'soilType') || null,
     locationName: location?.label ?? '',
     lat: location?.lat ?? null,
     lon: location?.lon ?? null,

@@ -3,7 +3,7 @@
 import { CROPS, SOILS, STATUS, FIELD_STATUS, SKIP_LOOKAHEAD_DAYS } from '../models/constants.js';
 import { html } from '../utils/ui.js';
 import {
-  formatShortDate, formatWater, formatDate, formatCm, pumpTime, drumSecondsToM3PerHour,
+  formatShortDate, formatWaterFor, formatDate, formatCm, pumpTime, drumSecondsToM3PerHour,
 } from '../utils/format.js';
 
 // label = headline on the field page, short = badge on cards and in the week strip
@@ -93,16 +93,17 @@ export function fieldStatusSummary(field, analysis) {
         <span>Tell us how deep the water is today</span>`;
     default: {
       const today = analysis.todayEntry;
-      return html`${statusBadge(today.status)} <span>${summaryText(field, today, analysis.nextIrrigation)}</span>`;
+      return html`${statusBadge(today.status)} <span>${summaryText(field, today, analysis)}</span>`;
     }
   }
 }
 
-function summaryText(field, today, next) {
+function summaryText(field, today, analysis) {
+  const next = analysis.nextIrrigation;
   switch (today.status) {
     case STATUS.IRRIGATE: {
       const hours = pumpTime(today.amountMm, field);
-      return `Add ${formatWater(today.amountMm, field.areaHa)} of water today${hours ? ` (pump ${hours})` : ''}`;
+      return `Add ${formatWaterFor(today.amountMm, field, analysis.isRice)} of water today${hours ? ` (pump ${hours})` : ''}`;
     }
     case STATUS.SKIP:
       return 'Needs water, but rain is coming';
@@ -154,11 +155,11 @@ function adviceHero(field, crop, analysis) {
     <div class="card hero hero--${meta.cls}">
       <p class="hero__title">${meta.label}</p>
       ${waterToday
-        ? html`<p class="hero__message">Add ${formatWater(today.amountMm, field.areaHa)} of water today.</p>`
+        ? html`<p class="hero__message">Add ${formatWaterFor(today.amountMm, field, analysis.isRice)} of water today.</p>`
         : ''}
       ${pumpToday ? html`<p class="hero__pump">⛽ Run your pump for about <strong>${pumpToday}</strong>.</p>` : ''}
       <p class="hero__reason">${reasonText(analysis)}</p>
-      ${nextWateringLine(field, today, next)}
+      ${nextWateringLine(field, today, next, analysis.isRice)}
       <div class="hero__facts">
         ${waterMeter(analysis)}
         <p class="muted">
@@ -169,13 +170,13 @@ function adviceHero(field, crop, analysis) {
     </div>`;
 }
 
-function nextWateringLine(field, today, next) {
+function nextWateringLine(field, today, next, isRice) {
   if (!next) return html`<p class="hero__next">No watering needed in the next 7 days.</p>`;
   if (next === today) return '';
   const pump = pumpTime(next.amountMm, field);
   return html`
     <p class="hero__next">
-      Next watering: ${formatShortDate(next.date)}, about ${formatWater(next.amountMm, field.areaHa)}${pump ? ` (pump ${pump})` : ''}.
+      Next watering: ${formatShortDate(next.date)}, about ${formatWaterFor(next.amountMm, field, isRice)}${pump ? ` (pump ${pump})` : ''}.
     </p>`;
 }
 

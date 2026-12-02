@@ -47,6 +47,17 @@ export function formatWater(mm, areaHa) {
   return areaHa > 0 ? `${base} (${formatNumber(mmToM3(mm, areaHa), 0)} m³)` : base;
 }
 
+/**
+ * Water amount in the unit that makes sense for the crop.
+ * Rice: "1.2 cm (180 m³)" – the paddy level can be checked with a ruler.
+ * Upland: "180 m³" – the water soaks into the soil, so a depth in cm can't be seen or checked.
+ * `short` leaves out the m³ part for rice (used in tables).
+ */
+export function formatWaterFor(mm, field, isRice, { short = false } = {}) {
+  if (!isRice && field.areaHa > 0) return `${formatNumber(mmToM3(mm, field.areaHa), 0)} m³`;
+  return short ? formatCm(mm) : formatWater(mm, field.areaHa);
+}
+
 /** 2.5 → "2 h 30 min", 0.2 → "15 min" (rounded to 5 minutes). */
 export function formatHours(hours) {
   const minutes = Math.max(5, Math.round((hours * 60) / 5) * 5);

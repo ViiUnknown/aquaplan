@@ -6,7 +6,7 @@ import { loadFieldAnalysis } from '../services/fieldService.js';
 import { buildComparison } from '../models/compare.js';
 import { validateRecord } from '../utils/validation.js';
 import {
-  cmToMm, mmToCm, formatNumber, formatDate, formatWater, formatCm, formatShortDate, pumpTime,
+  cmToMm, mmToCm, formatNumber, formatDate, formatWaterFor, formatCm, formatShortDate, pumpTime,
 } from '../utils/format.js';
 import {
   html, setHTML, renderLoading, errorBox, friendlyError, flashBanner, showFieldErrors, setBusy,
@@ -158,13 +158,13 @@ function weekCard(field, analysis, today) {
     <div class="card">
       <h2>This week</h2>
       <ol class="week">
-        ${analysis.plan.map(day => weekDay(day, field, today))}
+        ${analysis.plan.map(day => weekDay(day, field, today, analysis.isRice))}
       </ol>
       <p class="hint">🌧 = rain expected. After a "Water" day, the plan assumes you added the water.</p>
     </div>`;
 }
 
-function weekDay(day, field, today) {
+function weekDay(day, field, today, isRice) {
   const meta = STATUS_META[day.status];
   const isToday = day.date === today;
   const [weekday, ...rest] = formatShortDate(day.date).split(' ');
@@ -175,7 +175,7 @@ function weekDay(day, field, today) {
       <span class="week__date">${rest.join(' ')}</span>
       <span class="week__rain">${day.rain >= 1 ? `🌧 ${formatCm(day.rain)}` : '☀ dry'}</span>
       <span class="week__status">${meta.short}</span>
-      ${day.amountMm > 0 ? html`<span class="week__amount">Add ${formatCm(day.amountMm)}</span>` : ''}
+      ${day.amountMm > 0 ? html`<span class="week__amount">Add ${formatWaterFor(day.amountMm, field, isRice, { short: true })}</span>` : ''}
       ${pump ? html`<span class="week__pump">⛽ ${pump}</span>` : ''}
     </li>`;
 }
@@ -247,10 +247,10 @@ function comparisonCard(field, records, analysis) {
         : html`
           ${saving ? html`<p class="hero__message">${saving}</p>` : ''}
           <dl class="stats">
-            <div><dt>You usually give (per week)</dt><dd>${formatWater(c.usualWeeklyMm, field.areaHa)}</dd></div>
+            <div><dt>You usually give (per week)</dt><dd>${formatWaterFor(c.usualWeeklyMm, field, analysis.isRice)}</dd></div>
             <div>
               <dt>AquaPlan suggests (next 7 days)</dt>
-              <dd>${c.recommendedWeeklyMm == null ? '–' : formatWater(c.recommendedWeeklyMm, field.areaHa)}</dd>
+              <dd>${c.recommendedWeeklyMm == null ? '–' : formatWaterFor(c.recommendedWeeklyMm, field, analysis.isRice)}</dd>
             </div>
           </dl>`}
 
@@ -272,8 +272,8 @@ function comparisonCard(field, records, analysis) {
                 ${c.rows.slice(0, 5).map(r => html`
                   <tr>
                     <th scope="row">${formatDate(r.record.date)}</th>
-                    <td class="num">${formatCm(r.actualMm)}</td>
-                    <td class="num">${r.recommendedMm == null ? '–' : formatCm(r.recommendedMm)}</td>
+                    <td class="num">${formatWaterFor(r.actualMm, field, analysis.isRice, { short: true })}</td>
+                    <td class="num">${r.recommendedMm == null ? '–' : formatWaterFor(r.recommendedMm, field, analysis.isRice, { short: true })}</td>
                     <td>${verdictBadge(r.verdict)}</td>
                   </tr>`)}
               </tbody>

@@ -1,15 +1,9 @@
-// Accounts and roles. Users live in Mockoon /users with a salted SHA-256 password hash;
-// the logged-in user is kept in sessionStorage, so closing the tab logs out.
-// "user" sees only their own fields, "admin" can also open #/admin.
-// This is a prototype: anyone who can reach the Mockoon server can read /users.
-
 import { getUsers, createUser } from './api/mockoon.js';
 
 const SESSION_KEY = 'aquaplan-session';
 const listeners = new Set();
 
 // ---------- password hashing (Web Crypto, built into the browser) ----------
-
 const toHex = buffer => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 export function makeSalt() {
@@ -43,29 +37,21 @@ function saveSession(user) {
   listeners.forEach(listener => listener(session));
 }
 
-/** Call `listener(user)` whenever someone logs in or out (the header uses this). */
 export function onAuthChange(listener) {
   listeners.add(listener);
 }
-
-// ---------- login / register / logout ----------
-
 const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** Returns the user, or throws an error with a message for the form. */
 export async function login(email, password) {
   const users = await getUsers();
   const user = users.find(u => sameEmail(u.email, email));
   const hash = user ? await hashPassword(password, user.salt) : null;
   if (!user || hash !== user.passwordHash) {
-    // Same message either way, so the form doesn't reveal which emails have accounts.
     throw new Error('Wrong email or password.');
   }
   saveSession(user);
   return user;
 }
-
-/** Creates a normal "user" account and logs it in. */
 export async function register({ name, email, password }) {
   const users = await getUsers();
   if (users.some(u => sameEmail(u.email, email))) {
@@ -90,20 +76,15 @@ export function logout() {
   saveSession(null);
 }
 
-/** Refresh the stored session after an admin changes this user's own name or role. */
 export function updateSession(user) {
   if (currentUser()?.id === user.id) saveSession(user);
 }
 
-// ---------- access checks ----------
-
-/** Can the logged-in user open this field? Owners can; admins can open every field. */
 export function canAccessField(field) {
   const user = currentUser();
   return Boolean(user) && (user.role === 'admin' || field.ownerId === user.id);
 }
 
-/** Throws a 403-style error when the logged-in user may not open this field. */
 export function assertCanAccessField(field) {
   if (!canAccessField(field)) {
     const error = new Error("This field belongs to another account, so you can't open it.");

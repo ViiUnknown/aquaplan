@@ -7,7 +7,7 @@ import { recommendationForDate } from '../models/plan.js';
 import { verdict } from '../models/compare.js';
 import { validateRecord } from '../utils/validation.js';
 import {
-  cmToMm, mmToCm, pumpHoursToMm, mmToPumpHours, formatNumber, formatDate, formatWater, formatCm, formatHours,
+  cmToMm, mmToCm, pumpHoursToMm, mmToPumpHours, formatNumber, formatDate, formatWaterFor, formatHours,
 } from '../utils/format.js';
 import {
   html, setHTML, renderLoading, friendlyError, flashBanner, showFieldErrors, setBusy, numberValue, textValue,
@@ -42,7 +42,7 @@ export async function renderRecords(ctx, id) {
 
       <div class="card">
         <h2>Past records</h2>
-        ${newestFirst.length === 0 ? html`<p class="muted">No records yet.</p>` : recordsTable(newestFirst, field)}
+        ${newestFirst.length === 0 ? html`<p class="muted">No records yet.</p>` : recordsTable(newestFirst, field, isRice)}
       </div>
     </section>`);
 
@@ -126,7 +126,7 @@ function recordForm(field, isRice, today, weatherError) {
     </form>`;
 }
 
-function recordsTable(records, field) {
+function recordsTable(records, field, isRice) {
   return html`
     <div class="table-wrap">
       <table class="table">
@@ -141,20 +141,20 @@ function recordsTable(records, field) {
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
-        <tbody>${records.map(record => recordRow(record, field))}</tbody>
+        <tbody>${records.map(record => recordRow(record, field, isRice))}</tbody>
       </table>
     </div>`;
 }
 
-function recordRow(r, field) {
+function recordRow(r, field, isRice) {
   const isWatering = r.type === 'irrigation';
   const result = isWatering ? verdict(r.amountMm, r.recommendedMm) : null;
   return html`
     <tr>
       <th scope="row">${formatDate(r.date)}</th>
       <td>${isWatering ? 'Added water' : 'Measured depth'}</td>
-      <td class="num">${isWatering ? formatWater(r.amountMm, field.areaHa) : `${formatNumber(mmToCm(r.depthMm))} cm`}</td>
-      <td class="num">${isWatering && r.recommendedMm != null ? formatCm(r.recommendedMm) : '–'}</td>
+      <td class="num">${isWatering ? formatWaterFor(r.amountMm, field, isRice) : `${formatNumber(mmToCm(r.depthMm))} cm`}</td>
+      <td class="num">${isWatering && r.recommendedMm != null ? formatWaterFor(r.recommendedMm, field, isRice, { short: true }) : '–'}</td>
       <td>${result
         ? html`<span class="badge badge--${VERDICT_CLASS[result] ?? 'muted'}">${VERDICT_TEXT[result] ?? result}</span>`
         : ''}</td>
@@ -187,7 +187,7 @@ function setupRecordForm(form, { field, isRice, today, title }) {
     const unit = unitInput.value;
     const ready = amount > 0 && (unit !== 'hours' || pumpFlow > 0);
     preview.textContent = ready
-      ? `= ${formatWater(amountToMm(amount, unit, pumpFlow, field.areaHa), field.areaHa)} on this field.`
+      ? `= ${formatWaterFor(amountToMm(amount, unit, pumpFlow, field.areaHa), field, isRice)} on this field.`
       : '';
   }
 

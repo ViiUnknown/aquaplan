@@ -1,13 +1,9 @@
-// Open-Meteo: place search (geocoding) and daily weather. Free, no API key.
-// https://open-meteo.com/en/docs
-
 import { TIMEZONE, WEATHER_CACHE_MINUTES } from '../config.js';
 import { fetchJson } from './http.js';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
-/** Place name → [{ label, lat, lon }]. Empty array when nothing matches. */
 export async function geocode(query) {
   const params = new URLSearchParams({ name: query, count: 6, language: 'en', format: 'json' });
   const data = await fetchJson(`${GEOCODING_URL}?${params}`);
@@ -21,7 +17,6 @@ export async function geocode(query) {
   });
 }
 
-// ---------- weather cache (sessionStorage, 1 hour) ----------
 
 function readCache(key) {
   try {

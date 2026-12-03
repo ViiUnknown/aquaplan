@@ -1,9 +1,3 @@
-// Small UI helpers: safe HTML templates, loading / error states, form errors.
-
-// ---------- Safe HTML ----------
-// html`<p>${userText}</p>` escapes every ${value} so user input can never inject HTML.
-// Wrap trusted markup with raw(...) (or nest another html`` result) to insert it as-is.
-
 class SafeHtml {
   constructor(value) { this.value = value; }
   toString() { return this.value; }

@@ -8,12 +8,9 @@ function toUTC(iso) {
   return Date.UTC(y, m - 1, d);
 }
 
-/** Whole days from `fromIso` to `toIso` (negative if `toIso` is earlier). */
 export function daysBetween(fromIso, toIso) {
   return Math.round((toUTC(toIso) - toUTC(fromIso)) / DAY_MS);
 }
-
-/** The date `n` days after `iso` (use a negative `n` for earlier dates). */
 export function addDays(iso, n) {
   return new Date(toUTC(iso) + n * DAY_MS).toISOString().slice(0, 10);
 }

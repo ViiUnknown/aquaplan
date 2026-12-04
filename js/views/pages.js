@@ -4,7 +4,6 @@ import { createMessage } from '../api/mockoon.js';
 import { validateContact } from '../utils/validation.js';
 import { html, setHTML, showFieldErrors, setBusy, textValue, friendlyError } from '../utils/ui.js';
 
-// TODO (team): add each member's role, e.g. { name: 'Ravy Lang', role: 'Rice model + charts' }.
 const TEAM = [
   { name: 'Ravy Lang' },
   { name: 'Kithya Tes' },

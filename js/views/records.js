@@ -208,7 +208,6 @@ function setupRecordForm(form, { field, isRice, today, title }) {
     showInputsForType();
   }
 
-  // A saved amount (mm) is shown in the field's unit: cm for rice, pump hours for upland.
   function amountForEditing(record) {
     if (record.amountMm == null) return '';
     if (isRice) return mmToCm(record.amountMm);

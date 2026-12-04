@@ -1,7 +1,3 @@
-// The watering plan for one field.
-//   1. Replay the past days (real weather + recorded watering) to find today's water.
-//   2. Plan the next 7 days and give each day a status: IRRIGATE, SKIP, MONITOR or OK.
-
 import {
   CROPS, STATUS, FIELD_STATUS, FORECAST_DAYS, SKIP_LOOKAHEAD_DAYS, MAX_PAST_DAYS, RICE_MONITOR_MARGIN_MM,
 } from './constants.js';
@@ -89,11 +85,6 @@ export function buildPlan({ field, records = [], days, today }) {
   return { ...result, fieldStatus: FIELD_STATUS.ACTIVE };
 }
 
-/**
- * What AquaPlan advised for `date`: the "Water today" amount, or 0 on any other day.
- * It is judged on the water before that day's watering, so recording a watering
- * doesn't change the advice for the same day. Saved on records as `recommendedMm`.
- */
 export function recommendationForDate(analysis, date) {
   if (!analysis || analysis.fieldStatus !== FIELD_STATUS.ACTIVE) return null;
   const day = [...analysis.history, ...analysis.plan].find(d => d.date === date);
@@ -128,11 +119,6 @@ function addCropWaterUse(field, days, watering) {
   });
 }
 
-/**
- * Where the water account starts.
- * Rice: the latest depth reading, taken as the depth on the morning of its day.
- * Upland: a full soil (deficit 0) at planting, or on the first day of weather we have.
- */
 function startingPoint({ field, records, today, isRice, firstDate }) {
   if (isRice) {
     const reading = latestDepthReading(records, today);
@@ -164,10 +150,6 @@ function startingPoint({ field, records, today, isRice, firstDate }) {
   };
 }
 
-/**
- * The same questions asked of either water account.
- * Rice tracks the water depth (lower = worse); upland tracks the soil deficit (higher = worse).
- */
 function waterModel(isRice, params) {
   const effectiveRain = day => (isRice ? day.rain : effectiveRainUpland(day.rain));
   // Water needed to refill: rice back to the target depth, upland back to a full soil.
